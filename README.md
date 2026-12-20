@@ -1,194 +1,86 @@
-# Brockian Mathematics — Verified Core
+# Grouped powers of square tensors under local linear maps
 
-A Lean 4 formalization of the "Curved Number Line" / Brockian program: the pentagonal,
-golden-ratio structure of prime residues and constellations, its dihedral symmetry, and
-the honest scaffolding of a Hilbert–Pólya-style attack on the Riemann Hypothesis.
+**Riemann Lab · Christopher Brock · Lean 4.36.0**
 
-**What makes this different from most AI-assisted math: every "PROVED" result is
-independently machine-verified, and the repository refuses to claim anything the build
-does not earn.**
+Can four sites transform an edge-pair tensor into a pair of independent identity channels by processing many copies together? In the same dimensions we rule out even a limit to a diagonal with every diagonal entry nonzero. With smaller outputs we give a binary construction that preserves six joint labels from two copies.
 
-## Multi-domain problem attack pipeline
+The two conclusions measure different operations. Full-dimensional extraction fails even for arbitrary complex maps. The six-label example succeeds by discarding coordinates.
 
-The same process (intake → triage → decompose → attack → verify → **derived register** → publish)
-is generalized beyond Brockian Lean for:
+Read [the seven statements](Challenge.lean), [the proofs](Solution.lean) and the [production and review record](formalization.yaml). The examples and proofs use no additional site or auxiliary tensor.
 
-- **Erdős problems** ([erdosproblems.com](https://www.erdosproblems.com/))
-- **SAIR distillation challenges** (equational theories cheat sheets ≤10KB)
-- **SAIR.foundation** program tracking
-- **Mathematics, physics, CS, quantum** open problems
+## Why this comparison matters
 
-See [`pipeline/README.md`](pipeline/README.md) and the design spec
-[`docs/superpowers/specs/2026-08-02-problem-attack-pipeline.md`](docs/superpowers/specs/2026-08-02-problem-attack-pipeline.md).
+For researchers studying tensor restriction and orbit closure, the local maps on a grouped power are substantially more general than a product of one-copy maps. A map on a single site can combine all its copies. A one-copy obstruction alone therefore does not exclude a grouped transformation. The proof below gives an invariant that multiplies across copies and survives these larger changes of basis. It also provides a quantitative estimate for an arbitrary invertible source satisfying a trace inequality.
 
-```bash
-python3 -m pipeline.scripts.seed_catalog
-python3 -m pipeline.scripts.pipeline_cli queue
-python3 -m pipeline.scripts.pipeline_cli ledger
+[Tokuhiro Eto, *The Integers We Thought We Knew*](https://hexagonmath.org/pdf/2612.04265v1) describes the square example in Remark 7.14 (p. 35) and a one-copy binary obstruction in Remark C.14 (p. 62). We adapt that problem and use a partial transpose argument. We did not use the author's private Lean library. We make no priority claim and do not resolve the value of every geometric functional in Problem 7.13.
+
+## Seven statements in the SquarePower namespace
+
+### Closure in fixed dimensions
+
+Let the finite alphabet have size q ≥ 2. Flatten the four sites into rows (a,b) and columns (c,d). Write S for the swap and P for ΩΩᵀ, where Ω is the sum of all basis pairs with equal labels. The sum of the two edge pairings is S + P. In n grouped copies, a label is a length-n word on the alphabet. Each matrix entry is the product of its n one-copy entries.
+
+Each local matrix is an arbitrary complex square matrix of size qⁿ, possibly singular. Outputs have the form (A ⊗ B) K (C ⊗ D), where K is the grouped source. Closure means ordinary entrywise convergence over the complex numbers.
+
+- **edge_copies** excludes every diagonal target with all diagonal entries nonzero from the closure of these outputs, for every positive n.
+- **binary_copies** proves the corresponding statement for the basis-exchanged binary matrix W. This is the four-by-four identity with entries 2 at (00,11) and (11,00). The theorem addresses that explicit matrix directly.
+
+### Distance bound
+
+Let Γ interchange the second row and column indices. For invertible K set
+
+$$
+N(K)=\Gamma(K)\,\Gamma(K^{-1}),\qquad f(K)=\operatorname{tr}(N(K)^2).
+$$
+
+For any invertible output, the four local factors change N by similarity. The score f is continuous at invertible limits and multiplicative on grouped tensor powers. A full-support diagonal target has score equal to its matrix size. A single edge sum has score
+
+$$
+(q^2+q-1)^2 + \frac{q^2-1}{(q+1)^2}.
+$$
+
+In the binary case the one-copy scores are 76/3 for the source and 4 for a full diagonal. Two copies give 5776/9 and 16, respectively.
+
+- **quantitative** applies to any invertible complex one-copy matrix on a nonempty alphabet of size q. Choose a real r ≥ 0 with r²q⁴ ≤ |f(K)|. For any n ≥ 0 and any allowed output Y from n grouped copies of K, the Euclidean operator norm satisfies the following bound.
+  
+$$
+\lVert Y-I\rVert_{2\to2}\ \geq\ \frac{r^n-1}{r^n+1}.
+$$
+
+- **edge_gap** specializes this to q ≥ 2 and the edge sum with r = (q² + q − 1)/q².
+- **binary_gap** specializes it to W with r = 5/4. At ten copies the lower bound is approximately 0.80607. It is a bound, with no assertion of equality.
+
+For the key estimate, if the norm error δ is below 1 then Y is invertible. Cauchy–Schwarz bounds the absolute score by the product of the squared Frobenius norms of Y and its inverse. This gives an upper bound of q^(4n) times ((1 + δ)/(1 − δ))². Comparing the lower and upper bounds gives the stated inequality.
+
+### Coordinate extraction
+
+- **code_iff** takes any two indexed families of binary words of equal length n. Select the same Cartesian product of labels on the rows and columns of the grouped power of W. The result is the identity if and only if each ordered label pair has a distinct coordinatewise difference over the integers.
+- **six_labels** applies this test at n = 2 to the following two families. Every cell contains a different ordered difference. Consequently the selected submatrix is the six-by-six identity.
+
+| First word ∖ second word | 00 | 11 |
+|---|---|---|
+| 00 | (0, 0) | (−1, −1) |
+| 01 | (0, 1) | (−1, 0) |
+| 10 | (1, 0) | (0, −1) |
+
+Complementing the second word turns differences into sums up to a fixed translation. This connects the construction with [uniquely decodable code pairs](https://arxiv.org/abs/2609.33625). The coordinate example is known in [short binary adder codes](https://www.gokhanmergen.com/agentic-information-theory/papers/zero-error-mac-adder.html). The formalization claims attainability. It does not claim optimality among general rectangular linear maps or their limits.
+
+## Reproduce the evidence
+
+From this project's directory, use the pinned Lean toolchain and Mathlib version.
+
+```sh
+lake exe cache get
+lake build Solution
+lake build Challenge
+python3 audit.py
+python3 codes.py
+python3 -m pip install sympy==1.14.0
+python3 experiment.py
 ```
 
-## The verification discipline
+Challenge contains seven intentional holes. Solution is independent, has no holes and prints the axioms used by each of 55 declarations, including supporting lemmas. Do not import both modules into a single file. The Lean source is the substantive development.
 
-Each declaration carries exactly one *register*, derived mechanically — never hand-asserted:
+[AXLE check](receipts/check.json) and [statement comparison](receipts/verify.json) are stored service responses. They report no failed declarations, errors or warnings. The axiom reports list only propext, Classical.choice and Quot.sound. The offline audit checks internal consistency, without authenticating the remote service or replaying a kernel. The [coordinate search](codes.txt) enumerates 65,259 ordered pairs of nonempty sets for lengths one through three. The [exact matrix examples](experiment.txt) independently illustrate the formulas. Neither computation substitutes for a proof.
 
-| Register | Meaning | Gate |
-|----------|---------|------|
-| **PROVED** | sorry-free, axiom footprint ⊆ {propext, Classical.choice, Quot.sound} and no native_decide (as reported by AXLE), and independently re-checked by AXLE at lean-4.32.2 including statement fidelity | AXLE re-check passes; local from-source `lake build` reproduced for the RH slice (`lake_build: 'reproduced'`), still `'pending'` elsewhere |
-| **COMPUTATION** | finite `decide` / `native_decide` checks | recorded as computation, never PROVED |
-| **CONDITIONAL** | depends on a named hypothesis; records its rung (classical / literature / open) | never counted as unconditional evidence |
-| **CONJECTURE** | a named `def` / Prop container | never typed as a theorem |
-
-The register lives in a machine-generated registry (`registry/theorems.json`, rendered in
-[`REGISTRY.md`](REGISTRY.md)) that the forthcoming paper and website both consume as the
-single source of truth. A theorem cannot be labelled PROVED unless the build and an
-independent third-party check both agree.
-
-### Verification legs
-
-A **PROVED** theorem is *intended* to pass three independent legs:
-
-1. **local `lake build`** on the pinned toolchain,
-2. **local `#print axioms`** — only the three standard axioms,
-3. **AXLE** ([axle.axiommath.ai](https://axle.axiommath.ai)) — an *independent* cloud
-   Lean 4 + Mathlib prover that re-checks the proof at a named environment (`lean-4.32.2`),
-   including statement fidelity.
-
-Of these three legs, the AXLE cloud re-check has run across the corpus (legs 2 and 3), and
-leg 1 (a local from-source `lake build`) has now been **reproduced for the RH obligation
-slice** — see below. That re-check also reports the axiom footprint (leg 2 — only the three
-standard axioms, no `native_decide`) and statement fidelity, so legs 2 and 3 are covered by
-AXLE.
-
-**Leg 1 — local from-source `lake build`.** Reproduced for the RH slice
-(`Brockian.XiFunctionalEquation`, `RiemannScaffold`, `RiemannXiSymmetry`,
-`RiemannXiFunctionalEquation` — 58 declarations) by the CI job
-[`rh-slice-reproduce`](.github/workflows/rh-slice-reproduce.yml), which does a real
-`lake build` of exactly those modules on the pinned toolchain and fails closed if the build
-breaks; the receipt is `provenance/lake-build-receipts/rh-slice.json` and the registry marks
-those entries `lake_build: 'reproduced'`. **Every other declaration remains
-`lake_build: 'pending'`** — a full-corpus local build has unrelated breaks
-(`ConfiningSpectralShape`, `Weyl*`) and is tracked separately.
-
-Per-declaration attestations live in `registry/attestations/` — all root-imported modules are
-independently AXLE-attested at `lean-4.32.2`.
-
-> **Environment note (two independent environments).** AXLE independently verifies at
-> `lean-4.32.2` (leg 3); the local `lake build` reproduction (leg 1) runs on the repo's pinned
-> `lean-toolchain` (`v4.32.0`) with its Mathlib cache. For the RH slice, the proofs are thus
-> reproduced from source in one environment **and** independently re-checked in another — the
-> two are disclosed explicitly rather than conflated. Aligning both to a single pinned 4.32.2
-> environment corpus-wide is a separate, tracked effort
-> (`docs/superpowers/specs/2026-09-18-reproducibility-rh-slice-design.md`). See
-> [`docs/attestation-gap-exposition.md`](docs/attestation-gap-exposition.md) for why a
-> toolchain move can flip an *attestation* without touching a *proof*.
-
-Change history for verification-posture wording and gate semantics: [`docs/CHANGELOG-2026-08-17.md`](docs/CHANGELOG-2026-08-17.md)
-
-### Verification tooling — one engine, one gate
-
-The machinery that verifies proofs and decides registers is consolidated in a single
-`engine/` package (the single source of truth; the harvest scripts and `scripts/attest.py`
-delegate to it):
-
-- **`engine.verify`** — the one AXLE verification core: canonical `normalize` / content
-  hashing, fully-qualified `#print axioms` targeting, and the strict axiom-audit verdict
-  (pinned to `lean-4.32.2`).
-- **`engine.register`** — the one derived-register gate (the PROVED definition + the
-  allowed-axiom set), a pure function of build facts + the AXLE verdict.
-- **`engine.audit`** — the one honesty gate, run as a single `--strict` surface over four
-  checks: registry consistency, the overclaim/self-consistency firewall, the no-theater
-  lint, and a local attestation↔source integrity check. The registry hop is gated on it.
-
-Run the entire honesty gate — `engine.audit --strict`, registry freshness, and the full
-test suite — with one command:
-
-```bash
-scripts/verify.sh
-```
-
-## Verified so far
-
-See [`REGISTRY.md`](REGISTRY.md) for the live list. Current PROVED headline results:
-
-- **The q−ν admissibility law** (`Brockian.Admissibility`): over `ZMod q`, exactly `q − 2`
-  start residues are admissible for a nonzero gap; corollaries give **1** residue mod 3
-  (the twin-prime constraint) and **3** mod 5 (the Brockian case).
-- **The Goldbach local-covariance kernel** (`Brockian.GoldbachComb`): the exact local count
-  `g_p(c) = p − 2 + [c=0]`, its centered spike, and the two-case covariance theorem, for
-  every prime `p`. The transfer to the global Goldbach residual is a **named conjecture**,
-  not a claim.
-
-## Honesty commitments (non-negotiable, from the intake ledger)
-
-- **Nothing is faked to get a green build**: no `sorry`/`admit`, no `maxHeartbeats`
-  inflation to hide a hang, no axiom added to force a close, no `native_decide` smuggled
-  into a PROVED theorem.
-- **Open problems stay open**: the unbounded Hamiltonian (Gate 1), the Riemann Hypothesis,
-  and the Goldbach transfer are honestly marked open — their scaffolding is formalized, their
-  open cores are not pretended shut.
-- **Excluded work is documented**: declarations rejected during the audit (definitional
-  theater, ℝ-mod collapse, Nat-division exponent traps, ex-falso conditionals, overtitling,
-  …) are listed with their failure mode, not silently dropped.
-- **Provers are never trusted on their own word**: the independent gates run on every
-  generated proof, because a self-reported success can smuggle a disguised `sorry`.
-
-## Environment
-
-- **Lean** `leanprover/lean4:v4.32.0`, **Mathlib** `v4.32.0`.
-- **Proof generation / porting**: [Aristotle](https://aristotle.harmonic.fun) (Harmonic) and
-  hand-porting, raced per target.
-- **Independent verification**: [AXLE](https://axle.axiommath.ai) (Axiom Lean Engine).
-
-## Building
-
-```bash
-lake exe cache get   # prebuilt Mathlib oleans
-lake build
-```
-
-## New Era Mathematics
-
-Charter: [`docs/NEW-ERA.md`](docs/NEW-ERA.md) · Gallery: [`observatory/era.html`](observatory/era.html)
-
-## Observatory (public claim surface)
-
-Book claim IDs (Curved Number Line margins, e.g. `GC-1`, `BM-MAP-001`) map to Lean
-declarations via a hand-authored table; **badges are derived** from the registry
-and never hand-painted.
-
-```bash
-python3 scripts/gen_registry.py      # registry/theorems.json from AXLE attestations
-python3 scripts/gen_claims.py        # observatory/claims.yaml + claims.json
-python3 scripts/gen_observatory.py   # observatory/index.html
-open observatory/index.html          # or any static file server
-open observatory/era.html            # New Era gallery (charter surface)
-```
-
-| Path | Role |
-|------|------|
-| `observatory/claim_map.yaml` | claim ID → Lean names (edited by hand) |
-| `observatory/claims.yaml` | generated claims + full declaration dump |
-| `observatory/index.html` | static page: badge, book ref, declarations, AXLE |
-
-## Layout
-
-```
-Brockian/            the verified theme modules (one mathematical theme each)
-engine/              the single verification machinery: verify + register + audit
-registry/            theorems.json (generated) + per-module AXLE attestations
-observatory/         public claim surface (map + generated claims + HTML)
-provenance/          verdicts.yaml — hand-authored verdicts + provenance (audited)
-scripts/             attest.py, gen_registry.py, verify.sh (one-command gate), …
-Archive/             retired inputs (old catalog), kept for reference, not built
-docs/superpowers/    the design spec and implementation plan
-```
-
-## License
-
-MIT License. Copyright 2026 Christopher Brock.
-
-## Acknowledgments
-
-Independent verification by [AXLE](https://axle.axiommath.ai) (Axiom) and
-[Aristotle](https://aristotle.harmonic.fun) (Harmonic). Built on
-[Mathlib](https://github.com/leanprover-community/mathlib4).
+Christopher Brock directed the research and maintains the project. Codex agents proposed extensions, developed proofs, wrote the Lean and Python sources, checked the exposition and prepared this text. No external human review, Palomar registration or endorsement is claimed. See the [MIT license](LICENSE).
